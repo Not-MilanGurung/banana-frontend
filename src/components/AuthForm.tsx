@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { errorMessage } from "@/lib/client-api";
+import { useRouter } from "next/navigation";
 
 type Credentials = { username: string; password: string };
 
@@ -14,6 +15,7 @@ function send(path: "login" | "register", credentials: Credentials) {
 }
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const isLogin = mode === "login";
@@ -39,7 +41,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         setPending(false);
         return;
       }
-      window.location.assign("/game"); // pending stays true until the page unloads
+      router.push("/game"); // pending stays true until the page unloads
     } catch {
       setError("Could not reach the server");
       setPending(false);

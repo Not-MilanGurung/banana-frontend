@@ -6,7 +6,7 @@ import LogoutButton from '@/components/LogoutButton'
 
 async function Gate({ children }: { children: React.ReactNode }) {
   const user = await getUser()
-  if (!user) redirect('/login') // the real check; children never render without it
+  if (!user) redirect('/login') 
 
   return (
     <>
