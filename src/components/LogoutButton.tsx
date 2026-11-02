@@ -11,6 +11,7 @@ export default function LogoutButton() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      setPending(false);
       router.push("/login");
     }
   }
