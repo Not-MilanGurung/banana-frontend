@@ -105,3 +105,7 @@ body {
 @media (max-width: 800px) {
   .game-layout { grid-template-columns: 1fr; }
 }
+
+.modes { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.timer { height: 8px; background: rgba(0, 0, 0, 0.15); border-radius: 4px; overflow: hidden; margin-bottom: 0.75rem; }
+.timer-fill { height: 100%; background: currentColor; }

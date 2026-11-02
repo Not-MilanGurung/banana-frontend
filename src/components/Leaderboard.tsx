@@ -1,15 +1,19 @@
 import { api } from '@/lib/api'
 import { getUser } from '@/lib/session'
+import { modeLabel, type Difficulty } from '@/lib/modes'
 
 type Entry = { username: string; highScore: number }
 
-export default async function Leaderboard() {
-  const [res, user] = await Promise.all([api('/scores/leaderboard'), getUser()])
+export default async function Leaderboard({ difficulty }: { difficulty: Difficulty }) {
+  const [res, user] = await Promise.all([
+    api(`/scores/leaderboard?difficulty=${difficulty}`),
+    getUser(),
+  ])
   const entries: Entry[] = res.ok ? await res.json() : []
 
   return (
     <>
-      <h2 className="title">Leaderboard</h2>
+      <h2 className="title">Leaderboard · {modeLabel(difficulty)}</h2>
       {entries.length === 0 ? (
         <p>No scores yet.</p>
       ) : (

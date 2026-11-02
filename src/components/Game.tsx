@@ -1,57 +1,144 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { post, errorMessage } from '@/lib/client-api'
+import { MODES, type Difficulty, type Scores } from '@/lib/modes'
 
-type GameState = { gameId: string; question: string; streak: number }
+type GameState = {
+  gameId: number
+  question: string
+  streak: number
+  difficulty: Difficulty
+  timeLimitMs: number // 0 = no limit
+}
+type Reason = 'WRONG' | 'TIMEOUT' | null
 type AnswerResult = {
   correct: boolean
   gameOver: boolean
+  reason: Reason
   streak: number
   highScore: number
   nextQuestion: string | null
 }
 type Phase = 'idle' | 'playing' | 'over'
 
-export default function Game({ initialHighScore }: { initialHighScore: number }) {
+export default function Game({
+  initialScores,
+  initialMode,
+}: {
+  initialScores: Scores
+  initialMode: Difficulty
+}) {
   const router = useRouter()
+  const busy = useRef(false) // blocks double submits and submit/timeout races
   const [phase, setPhase] = useState<Phase>('idle')
+  const [mode, setMode] = useState<Difficulty>(initialMode)
+  const [scores, setScores] = useState<Scores>(initialScores)
   const [game, setGame] = useState<GameState | null>(null)
-  const [highScore, setHighScore] = useState(initialHighScore)
   const [finalStreak, setFinalStreak] = useState(0)
+  const [reason, setReason] = useState<Reason>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  // countdown: starts when the puzzle image has loaded
+  const [timerStart, setTimerStart] = useState<number | null>(null)
+  const [remaining, setRemaining] = useState<number | null>(null)
+
+  function changeMode(m: Difficulty) {
+    if (phase === 'playing') return
+    setMode(m)
+    router.replace(`?mode=${m}`, { scroll: false }) // leaderboard follows the URL
+  }
+
+  const handleResult = useCallback((result: AnswerResult) => {
+    setScores((s) => ({ ...s, [mode]: result.highScore }))
+    setTimerStart(null)
+    setRemaining(null)
+    if (result.gameOver) {
+      setFinalStreak(result.streak)
+      setReason(result.reason)
+      setPhase('over')
+      router.refresh() // refresh the leaderboard
+    } else if (result.nextQuestion) {
+      const next = result.nextQuestion
+      setGame((g) => (g ? { ...g, question: next, streak: result.streak } : g))
+      if (result.highScore > scores[mode]) router.refresh()
+    }
+  }, [mode, scores, router])
 
   async function start() {
+    if (busy.current) return
+    busy.current = true
     setPending(true)
     setError('')
-    const res = await post('/game/start')
-    setPending(false)
-    if (res.status === 401) return router.replace('/login')
-    if (!res.ok) return setError(await errorMessage(res))
-    setGame(await res.json())
-    setPhase('playing')
+    try {
+      const res = await post('/game/start', { difficulty: mode })
+      if (res.status === 401) return router.replace('/login')
+      if (!res.ok) return setError(await errorMessage(res))
+      setGame(await res.json())
+      setReason(null)
+      setTimerStart(null)
+      setRemaining(null)
+      setPhase('playing')
+    } finally {
+      busy.current = false
+      setPending(false)
+    }
   }
 
   const submit = useCallback(async (answer: number) => {
-    if (pending || !game) return
+    if (busy.current || !game) return
+    busy.current = true
     setPending(true)
     setError('')
-    const res = await post('/game/answer', { gameId: game.gameId, answer })
-    setPending(false)
-    if (res.status === 401) return router.replace('/login')
-    if (!res.ok) return setError(await errorMessage(res))
-
-    const result: AnswerResult = await res.json()
-    if (result.gameOver) {
-      setFinalStreak(result.streak)
-      setPhase('over')
-    } else if (result.nextQuestion) {
-      setGame({ ...game, question: result.nextQuestion, streak: result.streak })
+    try {
+      const res = await post('/game/answer', { gameId: game.gameId, answer })
+      if (res.status === 401) return router.replace('/login')
+      if (!res.ok) return setError(await errorMessage(res))
+      handleResult(await res.json())
+    } finally {
+      busy.current = false
+      setPending(false)
     }
-    if (result.gameOver || result.highScore > highScore) router.refresh() // refreshes the sidebar
-    setHighScore(result.highScore)
-  }, [game, highScore, pending, router]);
+  }, [game, handleResult, router])
+
+  const timeUp = useCallback(async () => {
+    if (busy.current || !game) return
+    busy.current = true
+    setPending(true)
+    try {
+      const body = { gameId: game.gameId }
+      let res = await post('/game/timeout', body)
+      if (res.status === 400) {
+        // the client timer started at image load, so the server can be a hair behind: retry once
+        await new Promise((r) => setTimeout(r, 400))
+        res = await post('/game/timeout', body)
+      }
+      if (res.status === 401) return router.replace('/login')
+      if (!res.ok) return setError(await errorMessage(res))
+      handleResult(await res.json())
+    } finally {
+      busy.current = false
+      setPending(false)
+    }
+  }, [game, handleResult, router])
+
+  // countdown
+  useEffect(() => {
+    if (phase !== 'playing' || !game || game.timeLimitMs === 0 || timerStart === null) return
+    const limit = game.timeLimitMs
+    const id = setInterval(() => {
+      const left = limit - (performance.now() - timerStart)
+      if (left <= 0) {
+        clearInterval(id)
+        setRemaining(0)
+        setTimerStart(null)
+        timeUp()
+      } else {
+        setRemaining(left)
+      }
+    }, 50)
+    return () => clearInterval(id)
+  }, [phase, game, timerStart, timeUp])
 
   // keyboard: press 0-9 to answer
   useEffect(() => {
@@ -63,24 +150,59 @@ export default function Game({ initialHighScore }: { initialHighScore: number })
     return () => window.removeEventListener('keydown', onKey)
   }, [phase, submit])
 
+  const timed = !!game && game.timeLimitMs > 0
+
   return (
     <section className="panel">
+      <div className="modes">
+        {MODES.map((m) => (
+          <button
+            key={m.value}
+            className={`btn ${mode === m.value ? 'btn-primary' : 'btn-secondary'}`}
+            disabled={phase === 'playing'}
+            onClick={() => changeMode(m.value)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
       <div className="stats">
         <div>
           <div className="stat-label">Streak</div>
-          <div className="stat-value">{phase === 'playing' ? game?.streak : phase === 'over' ? finalStreak : 0}</div>
+          <div className="stat-value">
+            {phase === 'playing' ? game?.streak : phase === 'over' ? finalStreak : 0}
+          </div>
         </div>
         <div>
           <div className="stat-label">Best</div>
-          <div className="stat-value">{highScore}</div>
+          <div className="stat-value">{scores[mode]}</div>
         </div>
       </div>
 
       {phase === 'playing' && game && (
         <>
-          {/* plain <img> so you don't need remotePatterns for the puzzle host */}
+          {timed && (
+            <div className="timer">
+              <div
+                className="timer-fill"
+                style={{ width: `${((remaining ?? game.timeLimitMs) / game.timeLimitMs) * 100}%` }}
+              />
+            </div>
+          )}
+          {/* key per puzzle so the image remounts and onLoad fires every round */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="puzzle" src={game.question} alt="Find the missing digit" />
+          <img
+            key={`${game.gameId}-${game.streak}`}
+            className="puzzle"
+            src={game.question}
+            alt="Find the missing digit"
+            onLoad={() => {
+              setTimerStart(performance.now())
+              setRemaining(game.timeLimitMs)
+            }}
+            onError={() => setError('Puzzle image failed to load')}
+          />
           <div className="digits">
             {Array.from({ length: 10 }, (_, d) => (
               <button key={d} className="btn btn-primary" disabled={pending} onClick={() => submit(d)}>
@@ -91,7 +213,11 @@ export default function Game({ initialHighScore }: { initialHighScore: number })
         </>
       )}
 
-      {phase === 'over' && <p className="error">Wrong! Your streak was {finalStreak}.</p>}
+      {phase === 'over' && (
+        <p className="error">
+          {reason === 'TIMEOUT' ? "Time's up!" : 'Wrong!'} Your streak was {finalStreak}.
+        </p>
+      )}
       {error && <p className="error">{error}</p>}
 
       {phase !== 'playing' && (

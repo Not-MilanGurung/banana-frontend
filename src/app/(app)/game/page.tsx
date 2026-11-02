@@ -2,25 +2,34 @@ import { Suspense } from 'react'
 import Game from '@/components/Game'
 import Leaderboard from '@/components/Leaderboard'
 import { api } from '@/lib/api'
+import { EMPTY_SCORES, parseMode, type Scores } from '@/lib/modes'
 
-export const instant = false;
+export const instant = false
 
-async function GameLoader() {
+type Props = { searchParams: Promise<{ mode?: string }> }
+
+async function GameLoader({ searchParams }: Props) {
+  const mode = parseMode((await searchParams).mode)
   const res = await api('/scores/me')
-  const { highScore } = res.ok ? await res.json() : { highScore: 0 }
-  return <Game initialHighScore={highScore} />
+  const scores: Scores = res.ok ? { ...EMPTY_SCORES, ...(await res.json()) } : EMPTY_SCORES
+  return <Game initialScores={scores} initialMode={mode} />
 }
 
-export default function Page() {
+async function LeaderboardLoader({ searchParams }: Props) {
+  const mode = parseMode((await searchParams).mode)
+  return <Leaderboard difficulty={mode} />
+}
+
+export default function Page({ searchParams }: Props) {
   return (
     <main className="page page-game">
       <div className="game-layout">
         <Suspense fallback={<section className="panel">Loading...</section>}>
-          <GameLoader />
+          <GameLoader searchParams={searchParams} />
         </Suspense>
         <aside className="sidebar">
           <Suspense fallback={<p>Loading...</p>}>
-            <Leaderboard />
+            <LeaderboardLoader searchParams={searchParams} />
           </Suspense>
         </aside>
       </div>
