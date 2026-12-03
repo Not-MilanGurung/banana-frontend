@@ -1,18 +1,44 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { getUser } from '@/lib/session'
+import { getSession } from '@/lib/session'
 import LogoutButton from '@/components/LogoutButton'
 
 async function Gate({ children }: { children: React.ReactNode }) {
-	const user = await getUser()
-	if (!user) redirect('/login') 
+	const session = await getSession()
+
+	if (session.status === 'unauthenticated') redirect('/login')
+
+	if (session.status === 'banned') {
+		return (
+			<main className="page page-center page-login">
+				<section className="panel banned-screen">
+					<h1 className="title">Account Banned</h1>
+					<p className="ban-banner">{session.message}</p>
+					<div style={{ marginTop: '1rem' }}>
+						<LogoutButton />
+					</div>
+				</section>
+			</main>
+		)
+	}
+
+	const { user } = session
 
 	return (
 		<>
 			<nav className="nav">
 				<Link className="link" href="/game">Game</Link>
-				<span className="nav-spacer">{user.username}</span>
+				{user.role === 'ADMIN' && <Link className="link" href="/admin">Admin</Link>}
+				<span className="nav-spacer">
+					{user.username}
+					{user.role === 'ADMIN' && (
+						<>
+							{' '}
+							<span className="badge badge-admin">Admin</span>
+						</>
+					)}
+				</span>
 				<LogoutButton />
 			</nav>
 			{children}
