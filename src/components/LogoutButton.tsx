@@ -3,22 +3,22 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LogoutButton() {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
+	const router = useRouter();
+	const [pending, setPending] = useState(false);
 
-  async function logout() {
-    setPending(true);
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      setPending(false);
-      router.push("/login");
-    }
-  }
+	async function logout() {
+		setPending(true);
+		try {
+			await fetch("/api/auth/logout", { method: "POST" });
+		} finally {
+			setPending(false);
+			router.push("/login");
+		}
+	}
 
-  return (
-    <button className="btn btn-secondary" disabled={pending} onClick={logout}>
+	return (
+		<button className="btn btn-secondary" disabled={pending} onClick={logout}>
       Logout
-    </button>
-  );
+		</button>
+	);
 }

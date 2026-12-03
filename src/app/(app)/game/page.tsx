@@ -9,30 +9,30 @@ export const instant = false
 type Props = { searchParams: Promise<{ mode?: string }> }
 
 async function GameLoader({ searchParams }: Props) {
-  const mode = parseMode((await searchParams).mode)
-  const res = await api('/scores/me')
-  const scores: Scores = res.ok ? { ...EMPTY_SCORES, ...(await res.json()) } : EMPTY_SCORES
-  return <Game initialScores={scores} initialMode={mode} />
+	const mode = parseMode((await searchParams).mode)
+	const res = await api('/scores/me')
+	const scores: Scores = res.ok ? { ...EMPTY_SCORES, ...(await res.json()) } : EMPTY_SCORES
+	return <Game initialScores={scores} initialMode={mode} />
 }
 
 async function LeaderboardLoader({ searchParams }: Props) {
-  const mode = parseMode((await searchParams).mode)
-  return <Leaderboard difficulty={mode} />
+	const mode = parseMode((await searchParams).mode)
+	return <Leaderboard difficulty={mode} />
 }
 
 export default function Page({ searchParams }: Props) {
-  return (
-    <main className="page page-game">
-      <div className="game-layout">
-        <Suspense fallback={<section className="panel">Loading...</section>}>
-          <GameLoader searchParams={searchParams} />
-        </Suspense>
-        <aside className="sidebar">
-          <Suspense fallback={<p>Loading...</p>}>
-            <LeaderboardLoader searchParams={searchParams} />
-          </Suspense>
-        </aside>
-      </div>
-    </main>
-  )
+	return (
+		<main className="page page-game">
+			<div className="game-layout">
+				<Suspense fallback={<section className="panel">Loading...</section>}>
+					<GameLoader searchParams={searchParams} />
+				</Suspense>
+				<aside className="sidebar">
+					<Suspense fallback={<p>Loading...</p>}>
+						<LeaderboardLoader searchParams={searchParams} />
+					</Suspense>
+				</aside>
+			</div>
+		</main>
+	)
 }

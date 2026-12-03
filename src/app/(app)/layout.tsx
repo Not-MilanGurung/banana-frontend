@@ -5,25 +5,25 @@ import { getUser } from '@/lib/session'
 import LogoutButton from '@/components/LogoutButton'
 
 async function Gate({ children }: { children: React.ReactNode }) {
-  const user = await getUser()
-  if (!user) redirect('/login') 
+	const user = await getUser()
+	if (!user) redirect('/login') 
 
-  return (
-    <>
-      <nav className="nav">
-        <Link className="link" href="/game">Game</Link>
-        <span className="nav-spacer">{user.username}</span>
-        <LogoutButton />
-      </nav>
-      {children}
-    </>
-  )
+	return (
+		<>
+			<nav className="nav">
+				<Link className="link" href="/game">Game</Link>
+				<span className="nav-spacer">{user.username}</span>
+				<LogoutButton />
+			</nav>
+			{children}
+		</>
+	)
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={<main className="page">Loading...</main>}>
-      <Gate>{children}</Gate>
-    </Suspense>
-  )
+	return (
+		<Suspense fallback={<main className="page">Loading...</main>}>
+			<Gate>{children}</Gate>
+		</Suspense>
+	)
 }
