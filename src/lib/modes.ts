@@ -1,8 +1,8 @@
 export const MODES = [
-  { value: 'NO_LIMIT', label: 'No limit' },
-  { value: 'TWENTY', label: '20s' },
-  { value: 'TEN', label: '10s' },
-  { value: 'FIVE', label: '5s' },
+  { value: 'NO_LIMIT', label: 'No limit', timed: false },
+  { value: 'TWENTY', label: '20s', timed: false },
+  { value: 'TEN', label: '10s', timed: false },
+  { value: 'FIVE', label: '5s', timed: false },
 ] as const
 
 export type Difficulty = (typeof MODES)[number]['value']
