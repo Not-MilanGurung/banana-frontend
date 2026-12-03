@@ -16,6 +16,7 @@
   --bg-register: #f9a8d4;
   --bg-game: #7dd3fc;
   --bg-leaderboard: #bef264;
+  --bg-admin: #ddd6fe;
 }
 
 * {
@@ -49,6 +50,9 @@ body {
 }
 .page-leaderboard {
   background: var(--bg-leaderboard);
+}
+.page-admin {
+  background: var(--bg-admin);
 }
 
 /* ---------- layout ---------- */
@@ -299,3 +303,218 @@ body {
 
 /* keep this after the zebra rule so it wins */
 .table tbody tr.row-me { background: var(--accent); font-weight: 700; }
+
+/* ---------- admin ---------- */
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+}
+.btn-sm {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.admin-container {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 0.85rem 1rem;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.filter-bar .input {
+  min-width: 11rem;
+}
+
+.filter-search {
+  flex: 1 1 14rem;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: var(--secondary);
+  color: var(--secondary-text);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.badge-admin {
+  background: var(--bg-login);
+}
+
+.badge-player {
+  background: var(--bg-game);
+}
+
+.badge-active {
+  background: var(--bg-leaderboard);
+}
+
+.badge-banned {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.badge-ended {
+  background: #e5e7eb;
+}
+
+.ban-note {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--danger);
+  max-width: 18rem;
+  word-break: break-word;
+}
+
+.muted {
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.ban-banner {
+  background: #fee2e2;
+  border: 2px solid var(--danger);
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.user-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 28rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.banned-screen {
+  max-width: 28rem;
+  width: 100%;
+}
+
+.puzzle-thumb {
+  max-width: 14rem;
+  max-height: 8rem;
+  border: 2px solid var(--border);
+  display: block;
+  margin-top: 0.35rem;
+}

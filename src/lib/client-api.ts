@@ -1,10 +1,5 @@
-export async function post(path: string, body?: unknown) {
-	const send = () =>
-		fetch(`/api${path}`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: body === undefined ? undefined : JSON.stringify(body),
-		})
+export async function apiFetch(path: string, init: RequestInit = {}) {
+	const send = () => fetch(`/api${path}`, init)
 
 	let res = await send()
 	if (res.status === 401) {
@@ -12,6 +7,18 @@ export async function post(path: string, body?: unknown) {
 		if (refreshed.ok) res = await send()
 	}
 	return res
+}
+
+export function get(path: string) {
+	return apiFetch(path, { method: 'GET', cache: 'no-store' })
+}
+
+export function post(path: string, body?: unknown) {
+	return apiFetch(path, {
+		method: 'POST',
+		headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+		body: body === undefined ? undefined : JSON.stringify(body),
+	})
 }
 
 // Spring's ErrorResponse looks like { error, message }
