@@ -1,5 +1,5 @@
-import type { Difficulty, Scores } from './modes'
-import type { UserRole } from './session'
+import type { Difficulty, Scores } from './modes';
+import type { UserRole } from './session';
 
 export type AdminUser = {
 	id: string
@@ -60,11 +60,11 @@ export type AdminGame = GameRecord & {
 }
 
 export function formatDateTime(value?: string | null) {
-	if (!value) return '—'
-	const date = new Date(value)
-	if (Number.isNaN(date.getTime())) return value
+	if (!value) return '—';
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return value;
 	return new Intl.DateTimeFormat(undefined, {
 		dateStyle: 'medium',
 		timeStyle: 'short',
-	}).format(date)
+	}).format(date);
 }

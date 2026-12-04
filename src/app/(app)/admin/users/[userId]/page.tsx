@@ -1,24 +1,24 @@
-import { Suspense } from 'react'
-import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import AdminUserDetail from '@/components/admin/AdminUserDetail'
-import { api } from '@/lib/api'
-import { getUser } from '@/lib/session'
-import type { AdminGame, AdminUser } from '@/lib/admin-types'
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import AdminUserDetail from '@/components/admin/AdminUserDetail';
+import { api } from '@/lib/api';
+import { getUser } from '@/lib/session';
+import type { AdminGame, AdminUser } from '@/lib/admin-types';
 
-export const instant = false
+export const instant = false;
 
 type Props = { params: Promise<{ userId: string }> }
 
 async function AdminUserDetailLoader({ params }: Props) {
-	const [admin, { userId }] = await Promise.all([getUser(), params])
-	if (!admin) redirect('/login')
-	if (admin.role !== 'ADMIN') redirect('/game')
+	const [admin, { userId }] = await Promise.all([getUser(), params]);
+	if (!admin) redirect('/login');
+	if (admin.role !== 'ADMIN') redirect('/game');
 
 	const [userRes, gamesRes] = await Promise.all([
 		api(`/users/${userId}`),
 		api(`/users/${userId}/games`),
-	])
+	]);
 
 	if (!userRes.ok) {
 		return (
@@ -29,11 +29,11 @@ async function AdminUserDetailLoader({ params }: Props) {
 					<Link className="link" href="/admin">← Back to Admin Dashboard</Link>
 				</section>
 			</div>
-		)
+		);
 	}
 
-	const targetUser: AdminUser = await userRes.json()
-	const games: AdminGame[] = gamesRes.ok ? await gamesRes.json() : []
+	const targetUser: AdminUser = await userRes.json();
+	const games: AdminGame[] = gamesRes.ok ? await gamesRes.json() : [];
 
 	return (
 		<AdminUserDetail
@@ -41,7 +41,7 @@ async function AdminUserDetailLoader({ params }: Props) {
 			initialGames={games}
 			currentAdminId={admin.id}
 		/>
-	)
+	);
 }
 
 export default function AdminUserPage({ params }: Props) {
@@ -51,5 +51,5 @@ export default function AdminUserPage({ params }: Props) {
 				<AdminUserDetailLoader params={params} />
 			</Suspense>
 		</main>
-	)
+	);
 }

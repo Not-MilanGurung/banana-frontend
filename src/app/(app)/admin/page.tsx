@@ -1,11 +1,11 @@
-import { Suspense } from 'react'
-import { redirect } from 'next/navigation'
-import AdminDashboard from '@/components/admin/AdminDashboard'
-import { api } from '@/lib/api'
-import { getUser } from '@/lib/session'
-import type { AdminGame, AdminUser } from '@/lib/admin-types'
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import AdminDashboard from '@/components/admin/AdminDashboard';
+import { api } from '@/lib/api';
+import { getUser } from '@/lib/session';
+import type { AdminGame, AdminUser } from '@/lib/admin-types';
 
-export const instant = false
+export const instant = false;
 
 type Props = { searchParams: Promise<{ tab?: string }> }
 
@@ -15,14 +15,14 @@ async function AdminDashboardLoader({ searchParams }: Props) {
 		searchParams,
 		api('/users'),
 		api('/game'),
-	])
+	]);
 
-	if (!user) redirect('/login')
-	if (user.role !== 'ADMIN') redirect('/game')
+	if (!user) redirect('/login');
+	if (user.role !== 'ADMIN') redirect('/game');
 
-	const initialUsers: AdminUser[] = usersRes.ok ? await usersRes.json() : []
-	const initialGames: AdminGame[] = gamesRes.ok ? await gamesRes.json() : []
-	const initialTab = params.tab === 'games' ? 'games' : 'users'
+	const initialUsers: AdminUser[] = usersRes.ok ? await usersRes.json() : [];
+	const initialGames: AdminGame[] = gamesRes.ok ? await gamesRes.json() : [];
+	const initialTab = params.tab === 'games' ? 'games' : 'users';
 
 	return (
 		<AdminDashboard
@@ -31,7 +31,7 @@ async function AdminDashboardLoader({ searchParams }: Props) {
 			initialTab={initialTab}
 			currentAdminId={user.id}
 		/>
-	)
+	);
 }
 
 export default function AdminPage({ searchParams }: Props) {
@@ -41,5 +41,5 @@ export default function AdminPage({ searchParams }: Props) {
 				<AdminDashboardLoader searchParams={searchParams} />
 			</Suspense>
 		</main>
-	)
+	);
 }

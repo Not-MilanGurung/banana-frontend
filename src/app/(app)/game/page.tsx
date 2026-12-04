@@ -1,10 +1,10 @@
-import { Suspense } from 'react'
-import Game from '@/components/Game'
-import Leaderboard from '@/components/Leaderboard'
-import { api } from '@/lib/api'
-import { EMPTY_SCORES, parseMode, type Scores } from '@/lib/modes'
+import { Suspense } from 'react';
+import Game from '@/components/Game';
+import Leaderboard from '@/components/Leaderboard';
+import { api } from '@/lib/api';
+import { EMPTY_SCORES, parseMode, type Scores } from '@/lib/modes';
 
-export const instant = false
+export const instant = false;
 
 type Props = { searchParams: Promise<{ mode?: string }> }
 
@@ -12,10 +12,10 @@ type Props = { searchParams: Promise<{ mode?: string }> }
  * Parses the game mode from the search params and loads the users scores and returns the game element
  */
 async function GameLoader({ searchParams }: Props) {
-	const mode = parseMode((await searchParams).mode)
-	const res = await api('/scores/me')
-	const scores: Scores = res.ok ? { ...EMPTY_SCORES, ...(await res.json()) } : EMPTY_SCORES
-	return <Game initialScores={scores} initialMode={mode} />
+	const mode = parseMode((await searchParams).mode);
+	const res = await api('/scores/me');
+	const scores: Scores = res.ok ? { ...EMPTY_SCORES, ...(await res.json()) } : EMPTY_SCORES;
+	return <Game initialScores={scores} initialMode={mode} />;
 }
 
 /**
@@ -23,8 +23,8 @@ async function GameLoader({ searchParams }: Props) {
  * @returns Leaderboard element
  */
 async function LeaderboardLoader({ searchParams }: Props) {
-	const mode = parseMode((await searchParams).mode)
-	return <Leaderboard difficulty={mode} />
+	const mode = parseMode((await searchParams).mode);
+	return <Leaderboard difficulty={mode} />;
 }
 
 export default function Page({ searchParams }: Props) {
@@ -41,5 +41,5 @@ export default function Page({ searchParams }: Props) {
 				</aside>
 			</div>
 		</main>
-	)
+	);
 }

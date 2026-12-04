@@ -1,8 +1,8 @@
-import { Suspense } from 'react'
-import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { getSession } from '@/lib/session'
-import LogoutButton from '@/components/LogoutButton'
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { getSession } from '@/lib/session';
+import LogoutButton from '@/components/LogoutButton';
 
 /**
  * A security gate that checks for authentication and banned status.
@@ -10,9 +10,9 @@ import LogoutButton from '@/components/LogoutButton'
  * Currently also handles the nav bar element 
  */
 async function Gate({ children }: { children: React.ReactNode }) {
-	const session = await getSession()
+	const session = await getSession();
 
-	if (session.status === 'unauthenticated') redirect('/login')
+	if (session.status === 'unauthenticated') redirect('/login');
 
 	if (session.status === 'banned') {
 		return (
@@ -25,7 +25,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
 					</div>
 				</section>
 			</main>
-		)
+		);
 	}
 
 	if (session.status === 'pending_deletion') {
@@ -42,10 +42,10 @@ async function Gate({ children }: { children: React.ReactNode }) {
 					</div>
 				</section>
 			</main>
-		)
+		);
 	}
 
-	const { user } = session
+	const { user } = session;
 
 	return (
 		<>
@@ -66,7 +66,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
 			</nav>
 			{children}
 		</>
-	)
+	);
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -74,5 +74,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 		<Suspense fallback={<main className="page">Loading...</main>}>
 			<Gate>{children}</Gate>
 		</Suspense>
-	)
+	);
 }

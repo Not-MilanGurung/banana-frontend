@@ -1,25 +1,25 @@
-import { Suspense } from 'react'
-import Link from 'next/link'
-import LogoutButton from '@/components/LogoutButton'
-import UserProfileView from '@/components/UserProfileView'
-import { api } from '@/lib/api'
-import { getSession } from '@/lib/session'
-import type { GameRecord, PublicProfile } from '@/lib/admin-types'
+import { Suspense } from 'react';
+import Link from 'next/link';
+import LogoutButton from '@/components/LogoutButton';
+import UserProfileView from '@/components/UserProfileView';
+import { api } from '@/lib/api';
+import { getSession } from '@/lib/session';
+import type { GameRecord, PublicProfile } from '@/lib/admin-types';
 
-export const instant = false
+export const instant = false;
 
 type Props = { params: Promise<{ username: string }> }
 
 async function PublicProfileLoader({ params }: Props) {
-	const [{ username: rawUsername }, session] = await Promise.all([params, getSession()])
-	const username = decodeURIComponent(rawUsername)
+	const [{ username: rawUsername }, session] = await Promise.all([params, getSession()]);
+	const username = decodeURIComponent(rawUsername);
 
 	const [profileRes, gamesRes] = await Promise.all([
 		api(`/users/profile/${encodeURIComponent(username)}`),
 		api(`/users/profile/${encodeURIComponent(username)}/games`),
-	])
+	]);
 
-	const viewer = session.status === 'authenticated' ? session.user : null
+	const viewer = session.status === 'authenticated' ? session.user : null;
 
 	const navbar = viewer ? (
 		<nav className="nav">
@@ -42,7 +42,7 @@ async function PublicProfileLoader({ params }: Props) {
 			<Link className="link" href="/login">Login</Link>
 			<Link className="link" href="/register">Register</Link>
 		</nav>
-	)
+	);
 
 	if (!profileRes.ok) {
 		return (
@@ -60,12 +60,12 @@ async function PublicProfileLoader({ params }: Props) {
 					</div>
 				</main>
 			</>
-		)
+		);
 	}
 
-	const profile: PublicProfile = await profileRes.json()
-	const games: GameRecord[] = gamesRes.ok ? await gamesRes.json() : []
-	const isSelf = viewer?.username === profile.username
+	const profile: PublicProfile = await profileRes.json();
+	const games: GameRecord[] = gamesRes.ok ? await gamesRes.json() : [];
+	const isSelf = viewer?.username === profile.username;
 
 	const headerActions = isSelf ? (
 		<>
@@ -84,7 +84,7 @@ async function PublicProfileLoader({ params }: Props) {
 				Account Settings
 			</Link>
 		</>
-	) : undefined
+	) : undefined;
 
 	return (
 		<>
@@ -107,7 +107,7 @@ async function PublicProfileLoader({ params }: Props) {
 				/>
 			</main>
 		</>
-	)
+	);
 }
 
 export default function PublicProfilePage({ params }: Props) {
@@ -115,5 +115,5 @@ export default function PublicProfilePage({ params }: Props) {
 		<Suspense fallback={<main className="page page-profile"><div className="admin-container"><section className="panel">Loading profile...</section></div></main>}>
 			<PublicProfileLoader params={params} />
 		</Suspense>
-	)
+	);
 }
