@@ -7,6 +7,7 @@ export type User = { id: string; username: string; role: UserRole }
 export type SessionResult =
 	| { status: 'authenticated'; user: User }
 	| { status: 'banned'; message: string }
+	| { status: 'pending_deletion'; message: string }
 	| { status: 'unauthenticated' }
 
 // cache() dedupes the call within one render pass
@@ -18,7 +19,11 @@ export const getSession = cache(async (): Promise<SessionResult> => {
 	if (res.status === 403) {
 		try {
 			const data = await res.json()
+			const errorType = typeof data?.error === 'string' ? data.error : ''
 			const message = typeof data?.message === 'string' ? data.message : 'Your account has been banned.'
+			if (errorType === 'Account Pending Deletion') {
+				return { status: 'pending_deletion', message }
+			}
 			return { status: 'banned', message }
 		} catch {
 			return { status: 'banned', message: 'Your account has been banned.' }

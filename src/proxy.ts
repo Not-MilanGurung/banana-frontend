@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 const API = process.env.API_URL!
-const AUTH_PAGES = ['/login', '/register']
+const AUTH_PAGES = ['/login', '/register', '/recover']
+const PUBLIC_PREFIXES = ['/users/']
 const SKEW_SECONDS = 10 // refresh slightly early so it doesn't expire mid-request
 
 // Decode exp from the JWT payload without verifying (routing hint only).
@@ -36,7 +37,9 @@ function redirectTo(req: NextRequest, path: string, from?: NextResponse) {
 }
 
 export async function proxy(req: NextRequest) {
-	const isAuthPage = AUTH_PAGES.includes(req.nextUrl.pathname)
+	const pathname = req.nextUrl.pathname
+	const isAuthPage = AUTH_PAGES.includes(pathname)
+	const isPublicPage = PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 	const access = req.cookies.get('access_token')?.value
 	const refresh = req.cookies.get('refresh_token')?.value
 	const now = Math.floor(Date.now() / 1000)
@@ -62,7 +65,7 @@ export async function proxy(req: NextRequest) {
 		}
 	}
 
-	if (!authed && !isAuthPage) {
+	if (!authed && !isAuthPage && !isPublicPage) {
 		const r = redirectTo(req, '/login')
 		r.cookies.delete('access_token')
 		r.cookies.delete('refresh_token')

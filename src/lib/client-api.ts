@@ -21,6 +21,22 @@ export function post(path: string, body?: unknown) {
 	})
 }
 
+export function patch(path: string, body?: unknown) {
+	return apiFetch(path, {
+		method: 'PATCH',
+		headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+		body: body === undefined ? undefined : JSON.stringify(body),
+	})
+}
+
+export function del(path: string, body?: unknown) {
+	return apiFetch(path, {
+		method: 'DELETE',
+		headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+		body: body === undefined ? undefined : JSON.stringify(body),
+	})
+}
+
 // Spring's ErrorResponse looks like { error, message }
 export async function errorMessage(res: Response) {
 	try {
