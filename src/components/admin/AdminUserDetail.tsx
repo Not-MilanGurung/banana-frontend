@@ -1,10 +1,9 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { get, post, errorMessage } from "@/lib/client-api";
-import { formatDateTime, type AdminGame, type AdminUser } from "@/lib/admin-types";
+import type { AdminGame, AdminUser } from "@/lib/admin-types";
 import BanModal from "./BanModal";
-import AdminGamesTable from "./AdminGamesTable";
+import UserProfileView from "../UserProfileView";
 
 type Props = {
 	initialUser: AdminUser;
@@ -21,8 +20,6 @@ export default function AdminUserDetail({ initialUser, initialGames, currentAdmi
 	const [notice, setNotice] = useState("");
 
 	const canBan = user.role !== "ADMIN" && user.id !== currentAdminId;
-	const bestStreak = games.reduce((max, g) => Math.max(max, g.streak), 0);
-	const liveGames = games.filter((g) => g.active).length;
 
 	async function handleUserBanned(updated: AdminUser) {
 		setUser(updated);
@@ -57,106 +54,51 @@ export default function AdminUserDetail({ initialUser, initialGames, currentAdmi
 		}
 	}
 
+	const headerActions = user.banned ? (
+		<button type="button" className="btn btn-success" disabled={unbanning} onClick={handleUnban}>
+			{unbanning ? "Unbanning..." : "Unban User"}
+		</button>
+	) : (
+		canBan && (
+			<button
+				type="button"
+				className="btn btn-danger"
+				onClick={() => {
+					setError("");
+					setNotice("");
+					setShowBanModal(true);
+				}}
+			>
+				Ban User
+			</button>
+		)
+	);
+
 	return (
-		<div className="admin-container">
-			<div className="admin-header">
-				<div>
-					<Link className="link" href="/admin">← Back to Admin Dashboard</Link>
-					<h1 className="title" style={{ marginTop: "0.35rem" }}>
-						{user.username}{" "}
-						<span className={`badge ${user.role === "ADMIN" ? "badge-admin" : "badge-player"}`}>
-							{user.role}
-						</span>{" "}
-						<span className={`badge ${user.banned ? "badge-banned" : "badge-active"}`}>
-							{user.banned ? "Banned" : "Active"}
-						</span>
-					</h1>
-				</div>
-
-				<div className="actions-cell">
-					{user.banned ? (
-						<button type="button" className="btn btn-success" disabled={unbanning} onClick={handleUnban}>
-							{unbanning ? "Unbanning..." : "Unban User"}
-						</button>
-					) : (
-						canBan && (
-							<button
-								type="button"
-								className="btn btn-danger"
-								onClick={() => {
-									setError("");
-									setNotice("");
-									setShowBanModal(true);
-								}}
-							>
-								Ban User
-							</button>
-						)
-					)}
-				</div>
-			</div>
-
-			{error && <p className="error">{error}</p>}
-			{notice && <p className="success">{notice}</p>}
-
-			<section className="panel">
-				<h2 className="title">User Details</h2>
-				{user.banned && (
-					<div className="ban-banner">
-						<strong>Banned</strong> on {formatDateTime(user.bannedAt)}
-						<div style={{ marginTop: "0.25rem" }}>
-							Note: {user.banReason || "No reason provided"}
-						</div>
-					</div>
-				)}
-				<div className="user-meta-grid">
-					<div>
-						<div className="stat-label">User ID</div>
-						<div className="muted" style={{ wordBreak: "break-all" }}>{user.id}</div>
-					</div>
-					<div>
-						<div className="stat-label">Email</div>
-						<div>{user.email || "—"}</div>
-					</div>
-					<div>
-						<div className="stat-label">Legacy High Score</div>
-						<div>{user.highScore}</div>
-					</div>
-					<div>
-						<div className="stat-label">Joined</div>
-						<div>{formatDateTime(user.createdAt)}</div>
-					</div>
-					<div>
-						<div className="stat-label">Last Updated</div>
-						<div>{formatDateTime(user.updatedAt)}</div>
-					</div>
-				</div>
-			</section>
-
-			<div className="stat-grid">
-				<div className="stat-card">
-					<div className="stat-label">Total Games</div>
-					<div className="stat-value">{games.length}</div>
-				</div>
-				<div className="stat-card">
-					<div className="stat-label">Live Games</div>
-					<div className="stat-value">{liveGames}</div>
-				</div>
-				<div className="stat-card">
-					<div className="stat-label">Best Streak</div>
-					<div className="stat-value">{bestStreak}</div>
-				</div>
-			</div>
-
-			<section className="panel">
-				<h2 className="title" style={{ marginBottom: "0.75rem" }}>{user.username}&apos;s Games</h2>
-				<AdminGamesTable
-					initialGames={games}
-					games={games}
-					onGamesChange={setGames}
-					userId={user.id}
-				/>
-			</section>
+		<>
+			<UserProfileView
+				username={user.username}
+				role={user.role}
+				banned={user.banned}
+				banReason={user.banReason}
+				bannedAt={user.bannedAt}
+				deletedAt={user.deletedAt}
+				scheduledDeletionAt={user.scheduledDeletionAt}
+				userId={user.id}
+				email={user.email}
+				showPrivateFields
+				legacyHighScore={user.highScore}
+				createdAt={user.createdAt}
+				updatedAt={user.updatedAt}
+				backHref="/admin"
+				backLabel="← Back to Admin Dashboard"
+				headerActions={headerActions}
+				notice={notice}
+				error={error}
+				games={games}
+				gamesUserId={user.id}
+				onGamesChange={setGames}
+			/>
 
 			{showBanModal && (
 				<BanModal
@@ -165,6 +107,6 @@ export default function AdminUserDetail({ initialUser, initialGames, currentAdmi
 					onBanned={handleUserBanned}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

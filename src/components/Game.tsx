@@ -24,7 +24,8 @@ type Phase = "idle" | "playing" | "over";
 
 export default function Game({ initialScores, initialMode }: { initialScores: Scores; initialMode: Difficulty }) {
 	const router = useRouter();
-	const busy = useRef(false); // blocks double submits and submit/timeout races
+	/** blocks double submits and submit/timeout races */
+	const busy = useRef(false); 
 	const [phase, setPhase] = useState<Phase>("idle");
 	const [mode, setMode] = useState<Difficulty>(initialMode);
 	const [scores, setScores] = useState<Scores>(initialScores);
@@ -45,16 +46,23 @@ export default function Game({ initialScores, initialMode }: { initialScores: Sc
 		router.replace(`?mode=${m}`, { scroll: false }); // leaderboard follows the URL
 	}
 
+	/**
+	 * Handles the response after submiting answer
+	 */
 	const handleResult = useCallback(
 		(result: AnswerResult) => {
+			// Update the local game state
 			setScores((s) => ({ ...s, [mode]: result.highScore }));
 			setTimerStart(null);
 			setRemaining(null);
+
+
 			if (result.gameOver) {
 				setFinalStreak(result.streak);
 				setReason(result.reason);
 				setPhase("over");
 				router.refresh(); // refresh the leaderboard
+
 			} else if (result.nextQuestion) {
 				const next = result.nextQuestion;
 				setGame((g) => (g ? { ...g, question: next, streak: result.streak } : g));
@@ -64,15 +72,21 @@ export default function Game({ initialScores, initialMode }: { initialScores: Sc
 		[mode, scores, router],
 	);
 
+	/** Start a game in the current game mode */
 	async function start() {
+		// One game at a time
 		if (busy.current) return;
 		busy.current = true;
 		setPending(true);
 		setError("");
+
 		try {
 			const res = await post("/game/start", { difficulty: mode });
+			// Handle the response errors
 			if (res.status === 401) return router.replace("/login");
 			if (!res.ok) return setError(await errorMessage(res));
+
+			// Reset the game state for the new game
 			setGame(await res.json());
 			setReason(null);
 			setTimerStart(null);
@@ -84,6 +98,10 @@ export default function Game({ initialScores, initialMode }: { initialScores: Sc
 		}
 	}
 
+	/**
+	 * Submit the answer for the current game
+	 * @param answer User's answer (0-9)
+	 */
 	const submit = useCallback(
 		async (answer: number) => {
 			if (busy.current || !game) return;
@@ -103,6 +121,9 @@ export default function Game({ initialScores, initialMode }: { initialScores: Sc
 		[game, handleResult, router],
 	);
 
+	/**
+	 * Timeout game in timed mode
+	 */
 	const timeUp = useCallback(async () => {
 		if (busy.current || !game) return;
 		busy.current = true;

@@ -2,6 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+/**
+ * Calls the backend route to remove the cookies 
+ */
 export default function LogoutButton() {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
@@ -18,7 +21,7 @@ export default function LogoutButton() {
 
 	return (
 		<button className="btn btn-secondary" disabled={pending} onClick={logout}>
-      Logout
+            Logout
 		</button>
 	);
 }

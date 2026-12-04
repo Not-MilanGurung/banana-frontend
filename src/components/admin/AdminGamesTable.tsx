@@ -2,20 +2,29 @@
 import { useState } from "react";
 import Link from "next/link";
 import { get, errorMessage } from "@/lib/client-api";
-import { formatDateTime, type AdminGame, type AdminUser } from "@/lib/admin-types";
+import { formatDateTime, type AdminUser, type GameRecord } from "@/lib/admin-types";
 import { MODES, modeLabel, type Difficulty } from "@/lib/modes";
 
-type Props = {
-	initialGames: AdminGame[];
+type Props<T extends GameRecord = GameRecord> = {
+	initialGames: T[];
 	userId?: string;
+	gamesBasePath?: string;
 	users?: AdminUser[];
-	games?: AdminGame[];
-	onGamesChange?: (games: AdminGame[]) => void;
+	games?: T[];
+	onGamesChange?: (games: T[]) => void;
 };
 
-export default function AdminGamesTable({ initialGames, userId, users, games: controlledGames, onGamesChange }: Props) {
-	const [internalGames, setInternalGames] = useState<AdminGame[]>(initialGames);
+export default function AdminGamesTable<T extends GameRecord = GameRecord>({
+	initialGames,
+	userId,
+	gamesBasePath,
+	users,
+	games: controlledGames,
+	onGamesChange,
+}: Props<T>) {
+	const [internalGames, setInternalGames] = useState<T[]>(initialGames);
 	const games = controlledGames ?? internalGames;
+	const singleUser = Boolean(userId || gamesBasePath);
 
 	const [selectedUserId, setSelectedUserId] = useState(userId ?? "");
 	const [activeFilter, setActiveFilter] = useState<"" | "true" | "false">("");
@@ -24,7 +33,7 @@ export default function AdminGamesTable({ initialGames, userId, users, games: co
 	const [error, setError] = useState("");
 	const [previewGameId, setPreviewGameId] = useState<string | null>(null);
 
-	function updateGames(next: AdminGame[]) {
+	function updateGames(next: T[]) {
 		if (onGamesChange) onGamesChange(next);
 		else setInternalGames(next);
 	}
@@ -38,12 +47,12 @@ export default function AdminGamesTable({ initialGames, userId, users, games: co
 		setError("");
 		try {
 			const params = new URLSearchParams();
-			if (!userId && nextUserId) params.set("userId", nextUserId);
+			if (!singleUser && nextUserId) params.set("userId", nextUserId);
 			if (nextActive) params.set("active", nextActive);
 			if (nextDifficulty) params.set("difficulty", nextDifficulty);
 
 			const query = params.toString();
-			const basePath = userId ? `/users/${userId}/games` : "/game";
+			const basePath = gamesBasePath ?? (userId ? `/users/${userId}/games` : "/game");
 			const res = await get(query ? `${basePath}?${query}` : basePath);
 			if (!res.ok) {
 				setError(await errorMessage(res));
@@ -73,7 +82,7 @@ export default function AdminGamesTable({ initialGames, userId, users, games: co
 	return (
 		<div>
 			<form className="filter-bar" onSubmit={handleApply}>
-				{!userId && users && (
+				{!singleUser && users && (
 					<select
 						className="input"
 						aria-label="Filter by user"
@@ -143,7 +152,7 @@ export default function AdminGamesTable({ initialGames, userId, users, games: co
 					<table className="admin-table">
 						<thead>
 							<tr>
-								{!userId && <th>Player</th>}
+								{!singleUser && <th>Player</th>}
 								<th>Difficulty</th>
 								<th>Streak</th>
 								<th>Status</th>
@@ -155,9 +164,9 @@ export default function AdminGamesTable({ initialGames, userId, users, games: co
 						<tbody>
 							{games.map((g) => (
 								<tr key={g.id}>
-									{!userId && (
+									{!singleUser && (
 										<td>
-											<Link className="link" href={`/admin/users/${g.userId}`}>
+											<Link className="link" href={g.userId ? `/admin/users/${g.userId}` : `/users/${encodeURIComponent(g.username)}`}>
 												{g.username}
 											</Link>
 										</td>

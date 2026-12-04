@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
 		"build/**",
 		"next-env.d.ts",
 	]),
-	{ rules: { indent: ["error", "tab"] } },
+	{ rules: { indent: ["error", "tab"], semi: [ "error"] } },
 ]);
 
 export default eslintConfig;
