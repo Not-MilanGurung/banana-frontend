@@ -136,10 +136,10 @@ body {
 /* ---------- game ---------- */
 .game-layout {
   display: grid;
-  grid-template-columns: 1fr 18rem;
+  grid-template-columns: minmax(0, 1fr) 18rem;
   gap: 1.5rem;
   align-items: start;
-  max-width: 60rem;
+  max-width: 70rem;
   margin: 0 auto;
 }
 .panel {
@@ -237,7 +237,8 @@ body {
 }
 
 .puzzle-frame {
-  height: 14rem; /* adjust to your puzzle image's real height */
+  width: 100%;
+  aspect-ratio: 660 / 360;
   display: flex;
   align-items: center;
   justify-content: center;
