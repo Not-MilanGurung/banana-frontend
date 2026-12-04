@@ -14,6 +14,10 @@ function send(path: "login" | "register", credentials: Credentials) {
 	});
 }
 
+/**
+ * Single auth form as the forms are very similar
+ * @param mode of the authform
+ */
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 	const router = useRouter();
 	const [error, setError] = useState("");
@@ -58,7 +62,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 				type="password"
 				placeholder="Password"
 				required
-				minLength={8}
+				minLength={10}
 				autoComplete={isLogin ? "current-password" : "new-password"}
 			/>
 			{error && <p className="error">{error}</p>}

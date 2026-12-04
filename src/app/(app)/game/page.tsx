@@ -8,6 +8,9 @@ export const instant = false
 
 type Props = { searchParams: Promise<{ mode?: string }> }
 
+/**
+ * Parses the game mode from the search params and loads the users scores and returns the game element
+ */
 async function GameLoader({ searchParams }: Props) {
 	const mode = parseMode((await searchParams).mode)
 	const res = await api('/scores/me')
@@ -15,6 +18,10 @@ async function GameLoader({ searchParams }: Props) {
 	return <Game initialScores={scores} initialMode={mode} />
 }
 
+/**
+ * Get the game mode from the search param
+ * @returns Leaderboard element
+ */
 async function LeaderboardLoader({ searchParams }: Props) {
 	const mode = parseMode((await searchParams).mode)
 	return <Leaderboard difficulty={mode} />

@@ -4,6 +4,11 @@ import Link from 'next/link'
 import { getSession } from '@/lib/session'
 import LogoutButton from '@/components/LogoutButton'
 
+/**
+ * A security gate that checks for authentication and banned status.
+ * 
+ * Currently also handles the nav bar element 
+ */
 async function Gate({ children }: { children: React.ReactNode }) {
 	const session = await getSession()
 
