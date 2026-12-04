@@ -248,6 +248,12 @@ export default function AdminDashboard({ initialUsers, initialGames, initialTab,
 													<span className={`badge ${u.banned ? "badge-banned" : "badge-active"}`}>
 														{u.banned ? "Banned" : "Active"}
 													</span>
+													{u.deletedAt && (
+														<>
+															{" "}
+															<span className="badge badge-warning">Pending Deletion</span>
+														</>
+													)}
 													{u.banned && (
 														<div className="ban-note">
 															{u.banReason || "No reason provided"}

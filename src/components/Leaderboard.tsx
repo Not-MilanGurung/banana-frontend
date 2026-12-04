@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { api } from "@/lib/api";
 import { getUser } from "@/lib/session";
 import { modeLabel, type Difficulty } from "@/lib/modes";
@@ -30,7 +31,9 @@ export default async function Leaderboard({ difficulty }: { difficulty: Difficul
 								<tr key={e.username} className={classes || undefined}>
 									<td className="col-rank">{i + 1}</td>
 									<td className="col-user" title={e.username}>
-										{e.username}
+										<Link className="link" href={`/users/${encodeURIComponent(e.username)}`}>
+											{e.username}
+										</Link>
 									</td>
 									<td className="col-score">{e.highScore}</td>
 								</tr>

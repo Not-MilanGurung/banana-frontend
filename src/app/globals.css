@@ -17,6 +17,7 @@
   --bg-game: #7dd3fc;
   --bg-leaderboard: #bef264;
   --bg-admin: #ddd6fe;
+  --bg-profile: #fed7aa;
 }
 
 * {
@@ -53,6 +54,9 @@ body {
 }
 .page-admin {
   background: var(--bg-admin);
+}
+.page-profile {
+  background: var(--bg-profile);
 }
 
 /* ---------- layout ---------- */
@@ -517,4 +521,33 @@ body {
   border: 2px solid var(--border);
   display: block;
   margin-top: 0.35rem;
+}
+
+/* ---------- profile & account settings ---------- */
+.badge-warning {
+  background: #fef08a;
+}
+
+.warning-banner {
+  background: #fef9c3;
+  border: 2px solid var(--accent);
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.mode-scores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.danger-zone {
+  border-color: var(--danger);
 }
